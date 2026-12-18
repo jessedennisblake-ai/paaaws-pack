@@ -1,0 +1,1 @@
+(function(){try{var D=430,sc=window.screen;function f(){var m=Math.min(sc.width,sc.height),w=window.innerWidth,e=document.documentElement;e.style.zoom=(m<=600&&w>m*1.3)?w/D:''}f();window.addEventListener('resize',f)}catch(x){}})();
