@@ -1,4 +1,4 @@
-// PAAAWS EXTRAS (Build 035): screen cover, board registration and links to other PAAAWS apps.
+// PAAAWS EXTRAS (Build 037): screen cover, board registration and links to other PAAAWS apps.
 // Nothing about the customer is collected until they choose to register a board.
 (function () {
   'use strict'
@@ -6,11 +6,7 @@
   // ---- Settings: edit these, nothing else needed ----
   var CFG = {
     whatsapp: '447479797985',
-    stripe: {
-      protection: 'https://buy.stripe.com/5kQfZjakaaXw0I71K41Jm05', // £50, 12 months, up to 4 replacements
-      replacement: 'https://buy.stripe.com/bJeaEZ0JAaXwaiH74o1Jm06' // £15, one screen
-    },
-    price: { protection: 50, replacement: 15, powerbank: 15, protectionBoards: 4, guaranteeMonths: 6 },
+    price: { powerbank: 15, guaranteeMonths: 6 },
     // Supabase: fill both to send registrations to the database. While empty, Register sends a WhatsApp instead.
     supabaseUrl: 'https://rdkfnozwelkewowiqjkq.supabase.co',
     supabaseKey: 'sb_publishable_LHKdeH_fXj01yU61fMCirw_Yx26ltha', // public key: can only add registrations, can't read them
@@ -65,7 +61,7 @@
     var reg = boards().length
     var apps = CFG.apps.filter(function (a) { return a.show && a.url })
     var h = '' +
-      '<button class="card gold" data-go="protect"><span class="ic">🛡️</span><span><strong>Protect your screen</strong><small>Free ' + CFG.price.guaranteeMonths + '-month guarantee · Protection+ · Replacements</small></span></button>' +
+      '<button class="card gold" data-go="protect"><span class="ic">🛡️</span><span><strong>Protect your screen</strong><small>Free ' + CFG.price.guaranteeMonths + '-month guarantee · Replacements</small></span></button>' +
       '<button class="card" data-go="' + (reg ? 'boards' : 'register') + '"><span class="ic">📋</span><span><strong>' + (reg ? 'My boards' : 'Register your board') + '</strong><small>' + (reg ? reg + ' registered · add another' : 'Needed for your free guarantee') + '</small></span></button>' +
       '<button class="card" data-wa="powerbank"><span class="ic">🔋</span><span><strong>PAAAWS power bank</strong><small>£' + CFG.price.powerbank + ' · up to 12 hours of light</small></span></button>'
     if (apps.length) {
@@ -80,11 +76,9 @@
     var h = '' +
       '<div class="opt"><h3>Free guarantee <span class="pr">FREE</span></h3><p>Every bag comes with a ' + p.guaranteeMonths + '-month guarantee. If your screen stops working and it isn\'t your fault, send it back to us. If it comes back in one piece and we find a fault, you get a new one free.</p>' +
       '<button class="btn ghost" data-wa="fault">My screen stopped working</button></div>' +
-      '<div class="opt gold"><h3>Protection+ <span class="pr">£' + p.protection + '</span></h3><p>12 months of cover for one bag. Up to ' + p.protectionBoards + ' replacement screens for any damage – snaps, drops, the lot. One payment, it doesn\'t renew on its own.</p>' +
-      '<button class="btn" data-pay="protection">Get Protection+ £' + p.protection + '</button></div>' +
-      '<div class="opt"><h3>Replacement screen <span class="pr">£' + p.replacement + '</span></h3><p>Snapped or damaged your screen without cover? Get one new screen sent out.</p>' +
-      '<button class="btn" data-pay="replacement">Buy a screen £' + p.replacement + '</button></div>' +
-      '<p class="note">At checkout you\'ll be asked for your board number. Find it in Extras → My boards. Payments are handled securely by Stripe.</p>'
+      '<div class="opt"><h3>Replacement screen</h3><p>Snapped or damaged your screen? Message us on WhatsApp and we\'ll sort a new one out.</p>' +
+      '<button class="btn" data-wa="replace">Ask for a replacement screen</button></div>' +
+      '<p class="note">WhatsApp opens with a message ready to send. Your board number is in Extras → My boards.</p>'
     return shell('Protect your screen', h, 'home')
   }
 
@@ -162,10 +156,13 @@
     var t = e.target.closest('button'); if (!t || !root.contains(t)) return
     if (t.hasAttribute('data-back')) { var b = t.getAttribute('data-back'); if (b) show(b); else close(); return }
     if (t.dataset.go) return show(t.dataset.go)
-    if (t.dataset.pay) return go(CFG.stripe[t.dataset.pay])
     if (t.dataset.do === 'register') return register()
     if (t.dataset.app) return go(CFG.apps.filter(function (a) { return a.show && a.url })[+t.dataset.app].url)
     if (t.dataset.wa === 'powerbank') return go(wa('Hi PAAAWS PACK, I\'d like a PAAAWS power bank (£' + CFG.price.powerbank + '). My postcode is: '))
+    if (t.dataset.wa === 'replace') {
+      var b3 = boards()[0], n3 = (b3 && b3.board) || linkedBoards()[0] || ''
+      return go(wa('Hi PAAAWS PACK, I need a replacement screen.\nBoard number: ' + n3 + '\nWhat happened: '))
+    }
     if (t.dataset.wa === 'fault') {
       var b2 = boards()[0], n = (b2 && b2.board) || linkedBoards()[0] || ''
       return go(wa('Hi PAAAWS PACK, my screen has stopped working and I\'d like to use my free guarantee.' + (n ? '\nBoard number: ' + n : '\nBoard number: ') + '\nWhat happened: '))
