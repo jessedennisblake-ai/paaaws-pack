@@ -61,7 +61,6 @@
     var reg = boards().length
     var apps = CFG.apps.filter(function (a) { return a.show && a.url })
     var h = '' +
-      '<button class="card gold" data-go="protect"><span class="ic">🛡️</span><span><strong>Protect your screen</strong><small>Free ' + CFG.price.guaranteeMonths + '-month guarantee · Replacements</small></span></button>' +
       '<button class="card" data-go="' + (reg ? 'boards' : 'register') + '"><span class="ic">📋</span><span><strong>' + (reg ? 'My boards' : 'Register your board') + '</strong><small>' + (reg ? reg + ' registered · add another' : 'Needed for your free guarantee') + '</small></span></button>' +
       '<button class="card" data-wa="powerbank"><span class="ic">🔋</span><span><strong>PAAAWS power bank</strong><small>£' + CFG.price.powerbank + ' · up to 12 hours of light</small></span></button>'
     if (apps.length) {
